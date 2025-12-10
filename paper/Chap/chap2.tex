@@ -1,11 +1,76 @@
-\section{Ease of Use}
+\section{State of the Art}
 
-\subsection{Maintaining the Integrity of the Specifications}
+The prediction of car prices is a prominent area of research, with numerous studies applying varied machine learning methodologies to enhance accuracy and reliability. This section reviews key studies that represent the current state of the art, detailing their objectives, methodologies, contributions, and findings.
 
-The IEEEtran class file is used to format your paper and style the text. All margins,
-column widths, line spaces, and text fonts are prescribed; please do not
-alter them. You may note peculiarities. For example, the head margin
-measures proportionately more than is customary. This measurement
-and others are deliberate, using specifications that anticipate your paper
-as one part of the entire proceedings, and not as an independent document.
-Please do not revise any of the current designations.
+\subsection{Predicting Used Car Price Based on Machine Learning (Lin) \cite{lin2024}}
+\textbf{Objective and Contribution:} Lin's study aims to predict used car prices by comparing Linear Regression (LR), Ridge Regression (RR), and Random Forest (RF) to determine the most reliable method for consumers and financial institutions.
+\newline
+\textbf{Methodology:} The study utilized a dataset from CarDekho, involving preprocessing steps such as missing value treatment, feature engineering (e.g., "Age"), and anomaly detection (filtering 99th percentile). Correlation analysis highlighted strong relationships between Selling Price and Present Price/Past Owners. One-Hot Encoding was used for categorical variables.
+\newline
+\textbf{Results and Performance:} Random Forest consistently outperformed LR and RR in accuracy. However, it showed a tendency to underestimate real values in training data, suggesting potential overfitting.
+\newline
+\textbf{Limitations and Future Work:} Suggestions include expanding the dataset and implementing advanced feature processing to improve robustness against overfitting.
+
+\subsection{How Much Is My Car Worth? A Methodology using Random Forest (Pal et al.) \cite{pal2017}}
+\textbf{Objective and Contribution:} Pal et al. propose a methodology using Random Forest (RF) to predict prices, emphasizing Exploratory Data Analysis (EDA) for feature selection.
+\newline
+\textbf{Methodology:} A Kaggle dataset from eBay-Kleinanzeigen was filtered (removing invalid years $<$1863 or $>$2017). The RF model was configured with 500 decision trees. Key features identified included price, mileage, brand, and vehicle type.
+\newline
+\textbf{Results and Performance:} The model achieved 95.82\% training accuracy and 83.63\% test accuracy, proving effective at capturing data nuances.
+\newline
+\textbf{Limitations and Future Work:} Future plans include incorporating fuzzy logic and genetic algorithms, and developing a fully automated recommendation engine.
+
+\subsection{Vehicle Price Prediction by Aggregating Decision Tree Model with Boosting Model (Amshi) \cite{amshi}}
+\textbf{Objective and Contribution:} Amshi designed a system aggregating Decision Tree Models (DTM) with Gradient Boosting Models (GBM) to minimize prediction error.
+\newline
+\textbf{Methodology:} Data from online sales and Kaggle was cleaned and standardized. One-Hot Encoding was used for categorical features. The final price is obtained by averaging predictions from DTM and GBM.
+\newline
+\textbf{Results and Performance:} Gradient Boosting achieved the best individual performance ($R^2=0.81$, RMSE=51141.02) compared to DTM ($0.68$) and Linear Regression ($0.65$). The aggregated approach showed promising results.
+\newline
+\textbf{Limitations and Future Work:} The system consumes significantly more computational resources than single algorithms. Future work plans to extend testing to eBay and OLX datasets.
+
+\subsection{ProbSAINT: Probabilistic Tabular Regression for Used Car Pricing (Madhusudhanan et al.) \cite{probsaint}}
+\textbf{Objective and Contribution:} This study introduced ProbSAINT, a deep neural network for probabilistic regression, focusing on uncertainty quantification (confidence values), which is essential for automated systems.
+\newline
+\textbf{Methodology:} Trained on a large B2C dataset (~2 million records) with a time-based split. The model uses a Transformer-based architecture adapted to predict distribution parameters (mean/std dev) using Negative Log Likelihood (NLL) loss.
+\textbf{Results and Performance:} ProbSAINT outperformed boosting baselines (e.g., CatBoostUn) in uncertainty quantification while maintaining comparable point accuracy. It allows for dynamic probabilistic forecasting of price elasticity.
+
+\subsection{A Deep Learning Approach for Used Car Price Prediction (Pillai) \cite{pillai2022}}
+\textbf{Objective and Contribution:} Pillai proposed an intelligent framework using Artificial Neural Networks (ANN) to handle non-linear relationships in car pricing.
+\newline
+\textbf{Methodology:} The model was developed using 140,000 vehicles for training. Embedding techniques were used for high-cardinality categorical features like VIN and Model to improve performance.
+\newline
+\textbf{Results and Performance:} The ANN model significantly outperformed baselines, achieving an $R^2$ of 0.96 and MAPE of 11\%, compared to Random Forest's $R^2$ of 0.94 and MAPE of 14\%.
+\newline
+\textbf{Conclusion:} ANN is demonstrated to be highly effective for addressing the complexity of used car price prediction.
+
+\subsection{An Empirical Study on Used Car Price Prediction Using Supervised and Unsupervised Learning (Rao et al.) \cite{rao2025}}
+\textbf{Objective and Contribution:} Rao et al. employed a multifaceted approach combining unsupervised learning (PCA, Clustering) for insights and advanced supervised techniques for prediction.
+\newline
+\textbf{Methodology:} Data was cleaned using MissForest. PCA retained 95\% variance. K-Means clustering was used for segmentation. XGBoost, SVM, and RF were compared for prediction.
+\newline
+\textbf{Results and Performance:} XGBoost performed best ($R^2=0.87$, MAPE=21.07\%). Key predictors identified were Mileage (negative impact), Horsepower, and Year.
+\newline
+\textbf{Conclusion:} XGBoost is identified as the ideal model for capturing complex non-linear patterns.
+
+\subsection{Car Price Prediction Using Machine Learning Algorithms (Reddy et al.) \cite{reddy2022}}
+\textbf{Objective and Contribution:} This research aimed to build and compare the accuracy of various algorithms, including Linear models (LR, Ridge, Lasso) and ensembles (XGBoost, Random Forest).
+\newline
+\textbf{Results and Performance:} Empirical results confirmed ensemble algorithms were significantly more accurate. XGBoost Regressor achieved the highest accuracy ($R^2=92.56\%$), followed by Random Forest ($91.18\%$). Linear models performed poorly (~62.5\%).
+\newline
+\textbf{Conclusion:} XGBoost and Random Forest are concluded to be the most accurate algorithms for this regression problem.
+
+\subsection{Car Features and Prices Dataset: Exploratory Data Analysis (Hu) \cite{hu_eda}}
+\textbf{Objective and Contribution:} This study focused on Exploratory Data Analysis (EDA) to investigate relationships between car features and MSRP (1990-2017).
+\textbf{Methodology:} Visual analysis of 11,914 records using box plots and scatter plots.
+\textbf{Findings:} Horsepower and Cylinders have a positive correlation with price. No linear pattern was found for Fuel Efficiency (MPG). Advanced transmissions and AWD/RWD drivetrains correlate with higher prices.
+\textbf{Conclusion:} The most vital factors influencing price are Make, Model, Horsepower, and Engine Type.
+
+\subsection{Accurate Price Prediction of Used Cars Using Machine Learning Models (Venugopal \& Haseena) \cite{ijerst}}
+\textbf{Objective and Contribution:} This project aimed to build a predictive model using a comparison and ensemble approach, recognizing that single Machine Learning (ML) algorithms often fail to provide notable results.
+\newline
+\textbf{Methodology:} The authors utilized various classical and state-of-the-art methods, including Linear Regression, Logistic Regression, SVM, and Random Forest. Training was performed on 500,000 examples (90/10 split), utilizing Linear Regression, RF, and Gradient Boost as baselines.
+\newline
+\textbf{Results and Conclusion:} It was observed that single ML algorithms resulted in relatively low accuracy ($<$50\%), highlighting the necessity of the ensemble approach. The proposed system achieved significant improvement, despite consuming substantially more computational resources.
+\newline
+\textbf{Future Work:} The goal is to successfully test this system on various other datasets.
