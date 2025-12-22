@@ -13,3 +13,65 @@ During the initial inspection, several invalid or missing values were identified
 Fuel consumption values for city and highway driving were analysed and combined into a single average consumption value. This provided a clearer and simpler measure of overall efficiency and allowed easier comparison between vehicles. Vehicle age was also calculated from the manufacturing year, as age is more intuitive and useful than the year alone when analysing depreciation.
 Several new variables were created to enrich the dataset. Relationships between price and technical features, such as price relative to engine power, were introduced to allow fairer comparisons between vehicles with different configurations. Vehicles were also classified into luxury and non-luxury segments based on their price, making it possible to analyse differences between market segments.
 Some columns that added little value or increased complexity without clear benefits were removed to keep the dataset simpler and more focused on the analysis goals. By the end of the process, this dataset became more structured, consistent, and informative, making it suitable for exploratory analysis and further study of pricing, efficiency, and market positioning.
+
+\subsection{Data Cleaned Results}
+\subsubsection{Relationship between Price and Condition}
+
+The diagram shows the distribution of vehicle prices according to their condition, using a boxplot representation. Overall, it is clear that vehicle condition has a strong influence on price levels and price variability.
+
+Vehicles classified as “like new” present the highest median prices, indicating that cars in near-new condition tend to be valued significantly higher. This category also shows a wide spread of prices, with many high-value outliers, reflecting the presence of premium and luxury vehicles in excellent condition.
+
+The “good” condition category has slightly lower median prices than “like new”, but still displays a broad price range. This suggests that vehicles in good condition cover a wide segment of the market, from affordable cars to high-end models, which explains the large number of outliers at higher price levels.
+
+Vehicles in “fair” condition show a noticeably lower median price compared to the previous categories. The price distribution is more concentrated, although some extreme outliers are still present. This indicates that while most fair-condition vehicles are relatively affordable, there are exceptions, possibly due to rare models or pricing inconsistencies.
+
+Finally, “salvage” vehicles have the lowest median prices and the smallest price range. This reflects their damaged or rebuilt status, which strongly reduces market value. Even though a few higher-priced outliers exist, the majority of salvage vehicles remain clustered at the lower end of the price scale.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.45\textwidth]{assets/pricebycondition.png}
+    \caption{Price by Condition Visualization}
+    \label{fig:ordinal_encoding}
+\end{figure}
+
+
+\subsubsection{Relationship between Price and Year of Vehicle}
+
+The diagram illustrates the relationship between the price of vehicles and their year of manufacture, with each point representing a vehicle. The colours indicate the vehicle’s condition using an ordinal scale, allowing the comparison of price patterns across different conditions.
+
+Overall, there is a clear trend showing that newer vehicles tend to have higher prices, while older vehicles are generally less expensive. Vehicles produced in more recent years are concentrated at higher price levels, reflecting lower depreciation and more modern features. In contrast, vehicles from earlier decades are mostly clustered at lower prices, with only a few high-priced exceptions.
+
+The spread of prices increases noticeably for newer vehicles. This indicates that recent models can vary widely in value, ranging from affordable cars to high-end or luxury vehicles. Older vehicles show a more compressed price range, suggesting more limited market value regardless of condition.
+
+Vehicle condition also plays an important role. Vehicles with better condition ratings tend to appear more frequently at higher price levels, particularly among newer models. Poorer-condition vehicles are more concentrated at the lower end of the price scale, even when they are relatively recent, showing that condition can significantly reduce value despite a newer manufacturing year.
+
+A small number of extreme outliers are visible across several years, including very high prices that likely correspond to luxury, collectible, or incorrectly listed vehicles. These points stand apart from the general trend but do not change the overall pattern.
+
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.45\textwidth]{assets/pricevsyearofvehicle.png}
+    \caption{ Price vs Year of Vehicle Visualization}
+    \label{fig:ordinal_encoding}
+\end{figure}
+
+\subsubsection{Relationship between MSRP and Age}
+The diagram shows the relationship between the manufacturer’s suggested retail price (MSRP) and the age of the vehicle, distinguishing between luxury and non-luxury vehicles. Each point represents a vehicle, with colour indicating whether it belongs to the luxury segment.
+
+Overall, the chart reveals a clear depreciation trend: as vehicle age increases, MSRP generally decreases. Newer vehicles are concentrated at higher price levels, while older vehicles tend to have significantly lower prices. This confirms the expected impact of age on vehicle value.
+
+Luxury vehicles consistently appear at much higher price levels compared to non-luxury vehicles across all age groups. Even as they age, luxury vehicles maintain higher MSRP values, indicating slower depreciation when compared to standard vehicles. This suggests that brand positioning and premium features help preserve value over time.
+
+Non-luxury vehicles show a more pronounced drop in price as age increases. After a certain age, their prices cluster at lower values, reflecting faster depreciation and reduced market demand. The price range for older non-luxury vehicles is also narrower, indicating fewer high-value exceptions.
+
+A small number of high-priced outliers can be observed, particularly among luxury vehicles at lower ages. These points likely represent high-end models or exceptional cases, but they do not alter the overall trend.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.45\textwidth]{assets/msrpvsavage.png}
+    \caption{MSRP vs Age Visualization}
+    \label{fig:ordinal_encoding}
+\end{figure}
