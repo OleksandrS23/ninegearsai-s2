@@ -75,3 +75,88 @@ A small number of high-priced outliers can be observed, particularly among luxur
     \caption{MSRP vs Age Visualization}
     \label{fig:ordinal_encoding}
 \end{figure}
+
+% \begin{table}[h!]
+% \centering
+% \begin{tabular}{|c|c|c|}
+% \hline
+% \textbf{Model} & \textbf{Constraint} & \textbf{Result} \\
+% \hline
+% Random Forest & Default(Mentioned above Nota: Condition=moda) & Valor 3 \\
+% \hline
+% XGBoost & Default & Valor 6 \\
+% \hline
+% LightweightBoost & Default & Valor 6 \\
+% \hline
+% Linear Regression & Default & Valor 6 \\
+% \hline
+% Random Forest & empty paint\_color lines are removed & Valor 3 \\
+% \hline
+% XGBoost & empty paint\_color lines are removed & Valor 6 \\
+% \hline
+% LightweightBoost & empty paint\_color lines are removed & Valor 6 \\
+% \hline
+% Linear Regression & empty paint\_color lines are removed & Valor 6 \\
+% \hline
+% Random Forest & empty condition lines use mean & Valor 3 \\
+% \hline
+% XGBoost & empty condition lines use mean & Valor 6 \\
+% \hline
+% LightweightBoost & empty condition lines use mean & Valor 6 \\
+% \hline
+% Linear Regression & empty condition lines use mean & Valor 6 \\
+% \hline
+% XGBoost & Config Default & Valor 6 \\
+% \hline
+% XGBoost & Config A & Valor 6 \\
+% \hline
+% XGBoost & Config B & Valor 6 \\
+% \hline
+% XGBoost & Config C & Valor 6 \\
+% \hline
+% Random Forest & Config default & Valor 3 \\
+% \hline
+% Random Forest & Config A & Valor 3 \\
+% \hline
+% LightweightBoost & Config Default & Valor 6 \\
+% \hline
+% LightweightBoost & Config A & Valor 6 \\
+% \hline
+% LightweightBoost & Config B & Valor 6 \\
+% \hline
+% LightweightBoost & Config C & Valor 6 \\
+% \hline
+% \end{tabular}
+% \caption{Exemplo de Tabela}
+% \end{table}
+
+\setlength{\tabcolsep}{18pt} % Aumenta o espaço entre as colunas
+\renewcommand{\arraystretch}{1.2}
+
+
+\begin{table*}[h!]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Scenario}} & \multirow{2}{*}{\textbf{Models}} & \multicolumn{4}{c|}{\textbf{Metrics}} \\
+\cline{3-6}
+ & & \textbf{MAE} & \textbf{MSE} & \textbf{MdAPE} & \textbf{Accuracy} \\
+\hline
+\multirow{4}{*}{Scenario 1} & Random Forest & X & X & X & X\\
+                            & XGBoost  &  &  &  &  \\
+                            & LightweightBoost  &  &  &  & \\
+                            & Linear Regression  &  &  &  & \\
+\hline
+\multirow{4}{*}{Scenario 2} & Random Forest  &  &  &  & \\
+                            & XGBoost  &  &  &  &  \\
+                            & LightweightBoost  &  &  &  & \\
+                            & Linear Regression  &  &  &  & \\
+\hline
+\multirow{4}{*}{Scenario 3} & Random Forest  &  &  &  & \\
+                            & XGBoost  &  &  &  &  \\
+                            & LightweightBoost  &  &  &  & \\
+                            & Linear Regression  &  &  &  & \\
+\hline
+\end{tabular}
+\caption{Model Comparison Based on Metrics and Scenarios}
+\end{table*}
