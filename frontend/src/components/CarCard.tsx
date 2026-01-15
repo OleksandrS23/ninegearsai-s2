@@ -14,6 +14,9 @@ interface Car {
     fuel: string;
     drive: string;
     type: string;
+    "Number of Doors"?: number;
+    "Vehicle Size"?: string;
+    Is_Luxury?: number;
 }
 
 export default function CarCard({ car }: { car: Car }) {
@@ -61,6 +64,20 @@ export default function CarCard({ car }: { car: Car }) {
                         <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Estilo</span>
                         <span className="text-xs font-semibold text-slate-300 truncate capitalize">{car.type}</span>
                     </div>
+                    <div className="bg-slate-800/50 rounded-lg p-2 flex flex-col">
+                        <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Portas</span>
+                        <span className="text-xs font-semibold text-slate-300 truncate">{car["Number of Doors"]} Portas</span>
+                    </div>
+                    <div className="bg-slate-800/50 rounded-lg p-2 flex flex-col">
+                        <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Tamanho</span>
+                        <span className="text-xs font-semibold text-slate-300 truncate capitalize">{car["Vehicle Size"]}</span>
+                    </div>
+                    {car.Is_Luxury === 1 && (
+                        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 flex flex-col">
+                            <span className="text-[10px] text-amber-500 uppercase font-bold tracking-tighter">Segmento</span>
+                            <span className="text-xs font-semibold text-amber-200 truncate uppercase">Luxo</span>
+                        </div>
+                    )}
                 </div>
 
                 {car.Is_Electric === 1 && (

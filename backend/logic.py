@@ -4,20 +4,29 @@ from typing import List, Dict, Any, Optional
 import os
 import joblib
 
-def calculate_ahp_weights(vals: List[float]) -> np.ndarray:
+def calculate_criteria_weights(vals: List[float], soft_pref_count: int = 0) -> np.ndarray:
     """
-    Calculates AHP weights from a list of priority values.
+    Calculates weights from a list of priority values.
+    If soft_pref_count > 0, adds equal weighting for soft preference pseudo-columns.
     """
-    # Create comparison matrix from priority values
-    # Each element a[i][j] = val[i] / val[j]
-    matrix = np.array([[v_i / v_j for v_j in vals] for v_i in vals])
+    if not vals:
+        return np.array([])
+        
+    # Baseline weights from the sliders
+    base_weights = np.array(vals) / sum(vals)
     
-    # Method 1: Normalize columns and average rows (PDF version)
-    col_sums = matrix.sum(axis=0)
-    norm_matrix = matrix / col_sums
-    weights = norm_matrix.mean(axis=1)
+    if soft_pref_count == 0:
+        return base_weights
+        
+    # We allocate a portion of the "total weight" to soft preferences.
+    # Let's say soft preferences as a whole are as important as the top slider.
+    # We'll give 30% of total weight to soft preferences, shared among them.
+    soft_weight_total = 0.3
+    adjusted_base_weights = base_weights * (1 - soft_weight_total)
     
-    return weights
+    soft_weights = np.full(soft_pref_count, soft_weight_total / soft_pref_count)
+    
+    return np.concatenate([adjusted_base_weights, soft_weights])
 
 def topsis_ranking(df: pd.DataFrame, weights: np.ndarray, impacts: List[str]) -> pd.Series:
     """
@@ -28,7 +37,7 @@ def topsis_ranking(df: pd.DataFrame, weights: np.ndarray, impacts: List[str]) ->
     norm_df = df / np.sqrt((df**2).sum()).replace(0, 1)
     
     # Weighted Matrix
-    weighted_df = norm_df * weights
+    weighted_df = norm_df.multiply(weights, axis=1)
     
     # Positive and Negative Ideals
     ideal_best = []
@@ -221,25 +230,93 @@ class PricePredictor:
         return max(predicted, msrp * 0.3)
 
 from typing import Optional, List
-def preprocess_for_topsis(pool: pd.DataFrame, profile: str, price_pref: str, custom_impacts: Optional[List[str]] = None):
+def preprocess_for_topsis(
+    pool: pd.DataFrame, 
+    profile: str, 
+    price_pref: str, 
+    custom_impacts: Optional[List[str]] = None,
+    soft_preferences: Optional[Dict[str, Any]] = None
+):
     """
     Derived features and impacts based on user profile. 
-    Allows overriding impacts if custom_impacts is provided.
+    Allows overriding impacts and adding soft preferences as pseudo-columns.
     """
     if profile == 'User Normal':
-        # criteria: ['MSRP', 'Age', 'Highway_MPG_Rating', 'Engine HP']
         target_cols = ['MSRP', 'Age', 'Highway_MPG_Rating', 'Engine HP']
-        if custom_impacts and len(custom_impacts) == len(target_cols):
-            impacts = custom_impacts
-        else:
-            price_impact = '-' if price_pref == 'Melhor negócio' else '+'
-            impacts = [price_impact, '-', '+', '-']
+        price_impact = '-' if price_pref == 'Melhor negócio' else '+'
+        impacts = [price_impact, '-', '+', '+']  # HP is typically + for normal users who want power
     else:
-        # Corporate: ['MSRP', 'Highway_MPG_Rating', 'City_MPG_Rating', 'Age', 'Engine HP']
         target_cols = ['MSRP', 'Highway_MPG_Rating', 'City_MPG_Rating', 'Age', 'Engine HP']
-        if custom_impacts and len(custom_impacts) == len(target_cols):
-            impacts = custom_impacts
-        else:
-            impacts = ['-', '+', '+', '-', '-']
+        impacts = ['-', '+', '+', '-', '+']
+
+    # Override impacts if provided
+    if custom_impacts and len(custom_impacts) == len(target_cols):
+        impacts = custom_impacts
+
+    # Handle Soft Preferences
+    # Map frontend keys to dataset columns
+    key_map = {
+        'make': 'manufacturer',
+        'style': 'type',
+        'size': 'Vehicle Size',
+        'transmission': 'transmission',
+        'doors': 'Number of Doors',
+        'electric': 'Is_Electric',
+        'luxury': 'Is_Luxury',
+        'drive': 'drive'
+    }
+
+    if soft_preferences:
+        for col, pref_values in soft_preferences.items():
+            if not pref_values or pref_values == 'Todos':
+                continue
             
+            # Map key to actual column name
+            ds_col = key_map.get(col, col)
+            
+            pref_col_name = f"pref_{col}"
+            
+            # Convert single value to list for uniform handling
+            if not isinstance(pref_values, list):
+                pref_values = [pref_values]
+            
+            # Logical matching: 1.0 -> 0.7 -> 0.4 based on index, 0.1 for mismatch
+            # We use lower() for comparison if it's a string column
+            if ds_col in pool.columns:
+                if pool[ds_col].dtype == object:
+                    # Categorical with Ordinal Scoring
+                    prefs_lower = [str(p).lower() for p in pref_values]
+                    
+                    def score_categorical(x):
+                        try:
+                            val_lower = str(x).lower()
+                            if val_lower in prefs_lower:
+                                idx = prefs_lower.index(val_lower)
+                                return max(0.1, 1.0 - (idx * 0.3))
+                            return 0.1
+                        except:
+                            return 0.1
+                            
+                    pool[pref_col_name] = pool[ds_col].apply(score_categorical)
+                else:
+                    # Boolean or numeric match with Ordinal Scoring
+                    def score_numeric(x):
+                        # Simple match for lists
+                        if x in pref_values or str(x) in pref_values:
+                            # Try to find index either way
+                            try:
+                                if x in pref_values:
+                                    idx = pref_values.index(x)
+                                else:
+                                    idx = pref_values.index(str(x))
+                                return max(0.1, 1.0 - (idx * 0.3))
+                            except:
+                                return 1.0 # Default match
+                        return 0.1
+                        
+                    pool[pref_col_name] = pool[ds_col].apply(score_numeric)
+                
+                target_cols.append(pref_col_name)
+                impacts.append('+') # We always want to maximize preference matches
+
     return target_cols, impacts

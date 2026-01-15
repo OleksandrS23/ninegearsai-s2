@@ -5,7 +5,7 @@ from typing import List, Optional, Dict, Any
 import pandas as pd
 import os
 import joblib
-from logic import calculate_ahp_weights, topsis_ranking, preprocess_for_topsis, PricePredictor
+from logic import calculate_criteria_weights, topsis_ranking, preprocess_for_topsis, PricePredictor
 
 app = FastAPI(title="NineGears AI API")
 
@@ -32,7 +32,8 @@ class RecommendationRequest(BaseModel):
     profile: str # 'User Normal' or 'Empresa/Frota'
     priorities: List[float] # Performance, Economy, Reliability, Comfort, Safety
     price_pref: str # 'Melhor negócio' or 'Quero o topo de gama'
-    filters: Dict[str, Any]
+    filters: Dict[str, Any] # These will be used for HARD filtering
+    soft_preferences: Optional[Dict[str, Any]] = None # These will be used for TOPSIS scoring
     marketplace_info: Optional[Dict[str, Any]] = None
     custom_impacts: Optional[List[str]] = None # List of '+' or '-'
 
@@ -43,10 +44,11 @@ def read_root():
 @app.post("/recommend")
 def recommend(request: RecommendationRequest):
     try:
-        # 1. Weights - request.priorities should match criteria length (4 for Normal, 5 for Corporate)
-        weights = calculate_ahp_weights(request.priorities)
+        # 0. Separate Hard and Soft Filters
+        # Soft preferences come directly from request.soft_preferences
+        soft_prefs = request.soft_preferences or {}
         
-        # 2. Filtering
+        # 1. Filtering (Hard)
         df = pool.copy()
         f = request.filters
         
@@ -81,8 +83,19 @@ def recommend(request: RecommendationRequest):
         if len(df) == 0:
             return {"results": [], "message": "Nenhum veículo encontrado com estes filtros."}
 
-        # 3. Preparation & Ranking
-        target_cols, impacts = preprocess_for_topsis(df, request.profile, request.price_pref, request.custom_impacts)
+        # 2. Preparation & Ranking
+        target_cols, impacts = preprocess_for_topsis(
+            df, 
+            request.profile, 
+            request.price_pref, 
+            request.custom_impacts,
+            soft_preferences=soft_prefs
+        )
+        
+        # 3. Weights
+        # Calculate how many soft preference columns were actually added
+        soft_count = len(target_cols) - len(request.priorities)
+        weights = calculate_criteria_weights(request.priorities, soft_pref_count=soft_count)
         
         # Ensure columns exist and fill NaNs
         t_data = df[target_cols].copy()
