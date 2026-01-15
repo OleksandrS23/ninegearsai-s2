@@ -105,7 +105,7 @@ def recommend(request: RecommendationRequest):
         
         # 4. Sorting & Formatting
         # Sort by score DESC
-        top_v = df.sort_values('score', ascending=False).head(5)
+        top_v = df.sort_values('score', ascending=False).head(10)
         results = top_v.to_dict(orient='records')
         
         # 5. Predict Market Prices
