@@ -171,11 +171,16 @@ class PricePredictor:
                 X = X.drop(columns=['price'])
 
             # 4. Predict
-            X_data = X.values
+            # Passing the DataFrame directly to avoid the 'feature names' warning
             if self.scaler:
-                X_data = self.scaler.transform(X_data)
-            
-            pred = self.model.predict(X_data)
+                X_scaled = self.scaler.transform(X)
+                # Wrap back into DataFrame to maintain names for the model if needed, 
+                # although many models accept the scaled numpy array fine.
+                # To be fully safe and avoid warnings in the model too:
+                pred = self.model.predict(X_scaled)
+            else:
+                pred = self.model.predict(X)
+                
             return float(pred[0])
 
         except Exception as e:
