@@ -20,13 +20,20 @@ app.add_middleware(
 
 # Load data on startup
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "data_cleaned.csv")
-# Using the full pipeline if available
-MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "vehicle_full_pipeline.joblib")
-if not os.path.exists(MODEL_PATH):
-    MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "vehicle_price_model.joblib")
+# Model and Transformer Paths
+MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
+MODEL_PATH = os.path.join(MODELS_DIR, "vehicle_price_model.joblib")
+SCALER_PATH = os.path.join(MODELS_DIR, "scaler.joblib")
+BINARY_ENCODER_PATH = os.path.join(MODELS_DIR, "binary_encoder.joblib")
+TARGET_ENCODER_PATH = os.path.join(MODELS_DIR, "target_encoder.joblib")
 
 pool = pd.read_csv(DATA_PATH)
-predictor = PricePredictor(MODEL_PATH)
+predictor = PricePredictor(
+    model_path=MODEL_PATH,
+    scaler_path=SCALER_PATH,
+    binary_encoder_path=BINARY_ENCODER_PATH,
+    target_encoder_path=TARGET_ENCODER_PATH
+)
 
 class RecommendationRequest(BaseModel):
     profile: str # 'User Normal' or 'Empresa/Frota'
