@@ -76,6 +76,36 @@ A small number of high-priced outliers can be observed, particularly among luxur
     \label{fig:ordinal_encoding}
 \end{figure}
 
+
+\subsubsection{Configurations}
+Random forest -> Default configuration maior accuracy -> n\_estimators=100, random\_state = 42
+Mean Absolute Error (MAE): 1749.45
+Mean Squared Error (MSE): 12404176.81
+R-squared (R2 ): 0.92
+Median Absolute Percentage Error (MdAPE): 6.41\%
+Acurácia Robusta (baseada na Mediana): 93.59\% 
+
+Linear Regression -> Default maior accuracy
+Mean Absolute Error (MAE): 4638.14
+Mean Squared Error (MSE): 44058568.24
+R-squared (R2): 0.72
+Median Absolute Percentage Error (MdAPE): 23.63%
+Accuracy Robusta (baseada na Mediana): 76.37%
+
+
+XGBoost -> n\_estimators=300,
+    enable\_categorical=False,
+    learning\_rate=0.2,
+    max\_depth=20,
+    subsample=0.9,
+    colsample\_bytree=0.9,
+    random\_state=42
+
+XGBoost \- Mean Absolute Error (MAE): 1619.75
+XGBoost \- R-squared (R2): 0.92
+XGBoost \- Acurácia Robusta (MdAPE): 96.23\%
+
+
 % \begin{table}[h!]
 % \centering
 % \begin{tabular}{|c|c|c|}
@@ -142,19 +172,16 @@ A small number of high-priced outliers can be observed, particularly among luxur
 \cline{3-6}
  & & \textbf{MAE} & \textbf{MSE} & \textbf{MdAPE} & \textbf{Accuracy} \\
 \hline
-\multirow{4}{*}{Scenario 1} & Random Forest & X & X & X & X\\
-                            & XGBoost  &  &  &  &  \\
-                            & LightweightBoost  &  &  &  & \\
+\multirow{3}{*}{Scenario 1} & Random Forest & 1953.97 & 16839765.94 & 6.94\% & 93.06\%\\
+                            & XGBoost  & 4946.74 & 52088875.89 & 24.32\% & 75.68\%  \\
                             & Linear Regression  &  &  &  & \\
 \hline
-\multirow{4}{*}{Scenario 2} & Random Forest  &  &  &  & \\
+\multirow{3}{*}{Scenario 2} & Random Forest  &  &  &  & \\
                             & XGBoost  &  &  &  &  \\
-                            & LightweightBoost  &  &  &  & \\
                             & Linear Regression  &  &  &  & \\
 \hline
-\multirow{4}{*}{Scenario 3} & Random Forest  &  &  &  & \\
+\multirow{3}{*}{Scenario 3} & Random Forest  &  &  &  & \\
                             & XGBoost  &  &  &  &  \\
-                            & LightweightBoost  &  &  &  & \\
                             & Linear Regression  &  &  &  & \\
 \hline
 \end{tabular}
