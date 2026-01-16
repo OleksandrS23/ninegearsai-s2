@@ -1,0 +1,46 @@
+\section{Data Processing and Decision Support}
+\label{chap:data_processing}
+
+This chapter details the methodology employed for data acquisition, preprocessing, and the implementation of the decision support system. The effectiveness of any machine learning model or ranking algorithm is intrinsically linked to the quality and richness of the underlying data. Therefore, significant effort was dedicated to ensuring a robust and clean data pipeline.
+
+\subsection{Data Preparation and Feature Engineering}
+The primary dataset used for vehicle specification analysis is \texttt{data.csv}, which consists of a comprehensive collection of automotive features across various makes and models. The initial stage of our workflow involved establishing a reproducible computational pipeline to handle the inherent noise and missing information common in real-world datasets.
+
+\subsubsection{Data Cleaning}
+The cleaning process began with the identification and removal of duplicate records to ensure statistical integrity. Furthermore, we filtered out ``impossible values''—such as non-electric vehicles reported with zero cylinders or negative market prices—which could skew the predictive accuracy of our models.
+
+\subsubsection{Hierarchical Imputation Strategy}
+To address missing values, we implemented a hierarchical imputation strategy that leverages existing relationships between vehicle attributes:
+\begin{itemize}
+  \item \textbf{Engine Horsepower:} Missing values were imputed based on the median HP for the respective Make-Model-Year combination.
+  \item \textbf{Engine Cylinders:} We utilized the correlation between horsepower and cylinder count. For electric vehicles, cylinders were automatically set to zero, while for internal combustion engines, the mode of cylinders for a specific power range and manufacturer was applied.
+  \item \textbf{Number of Doors:} Imputation was performed based on the standard configuration for each vehicle style (e.g., Sedan, Coupe, SUV).
+\end{itemize}
+
+\subsubsection{Feature Augmentation}
+Several new metrics were engineered to enhance the analytical capabilities of our platform:
+\begin{itemize}
+  \item \textbf{Vehicle Age:} Derived from the current year to serve as a primary factor in depreciation analysis.
+  \item \textbf{Fuel Efficiency Ratings:} Categorical ratings for city and highway MPG were generated to facilitate multi-criteria comparisons.
+  \item \textbf{Market Indicators:} Binary indicators such as \texttt{Is\_Electric} and \texttt{Is\_Luxury} were created to allow the system to differentiate between conventional and premium segments effectively.
+\end{itemize}
+
+\subsection{Multi-Criteria Decision Making: TOPSIS}
+To provide users with personalized recommendations, we implemented the Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS) \cite{hwang1981methods}. This method ranks alternatives based on their geometric distance to an ideal best solution and an ideal worst solution.
+
+\subsubsection{Implementation and Dynamic Criteria}
+The implementation in our backend (\texttt{logic.py}) allows for dynamic criteria selection based on user-defined profiles. For a standard user, the system may prioritize price and fuel efficiency, whereas a performance-oriented profile might place higher weights on engine power.
+
+\subsubsection{Integration of Soft Preferences}
+A key innovation in our approach is the integration of ``Soft Preferences.'' Unlike hard filters that remove cars from the pool, soft preferences allow users to specify desired makes or styles. These are converted into scored ``pseudo-columns'' that are incorporated into the TOPSIS weighting matrix. This ensures that a vehicle that almost matches all criteria remains visible if it is an exceptional deal, ranked slightly lower but not excluded.
+
+\subsubsection{Algorithmic Flow}
+The algorithm follows a rigorous mathematical flow:
+\begin{enumerate}
+  \item \textbf{Normalization:} Vector normalization is applied to create a dimensionless matrix.
+  \item \textbf{Weighting:} Criteria weights, derived from user input sliders, are applied to the normalized matrix.
+  \item \textbf{Distance Calculation:} The Euclidean distance of each alternative to the Positive Ideal Solution ($d^+$) and Negative Ideal Solution ($d^-$) is calculated.
+  \item \textbf{Ranking Score:} The final relative proximity score is calculated as $R = d^- / (d^+ + d^-)$.
+\end{enumerate}
+
+By interlinking this ranking score with our trained price prediction model, the system not only identifies the ``best'' cars but also highlights those that are priced most competitively relative to their predicted market value.
