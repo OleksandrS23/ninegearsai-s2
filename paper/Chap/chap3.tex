@@ -178,4 +178,30 @@ Additionally, one-hot encoding increases the dimensionality of the feature space
 
 \end{tabular}
 \caption{Model Comparison Based on Metrics and Scenarios}
+\label{tab:scenario_results} 
 \end{table*}
+
+\subsection{Discussion of Scenario Results}
+
+The performance metrics presented in Table \ref{tab:scenario_results} offer several insights into the relationship 
+between data quality and model robustness.
+
+\subsubsection{Impact of Listwise Deletion (Scenario 2)}
+The scenario where we saw the biggest in performance was in Scenario 2.
+By removing records with missing \texttt{paint\_color} values rather than imputing them, 
+the Random Forest model achieved its highest accuracy (93.59\%) and lowest Mean Absolute Error (1749.45).
+We concluded that records with missing descriptive features like \texttt{paint\_color} are likely to be of lower quality,
+containing noise or inconsistencies.
+Eliminating them resulted in a cleaner dataset that allowed the model to generalize better.
+
+\subsubsection{Robustness to Imputation Strategies (Scenarios 3--5)}
+Scenarios 3, 4, and 5 achieved similar results to the Baseline (Scenario 1). 
+For example, changing the \texttt{drive} imputation from "unknown" to "most frequent" (Scenario 4) changed the accuracy by less than 0.05\%.
+This shows that the Random Forest and Linear models are not affected by minor variations in feature imputation for secondary features. 
+
+\subsubsection{Encoding Effects (Scenarios 6--7)}
+Modifying the encoding of the \texttt{condition} variable Binary (Scenario 6) and One-Hot (Scenario 7) resulted in identical results
+compared to the ordinal encoding in the Baseline. While theoretical assumptions 
+suggest that ordinal encoding is more appropriate for preserving the inherent hierarchy of the data,
+the results exhibit that the Random Forest model is effective
+capturing the non-linear relationship between condition and price regardless of the encoding scheme.
