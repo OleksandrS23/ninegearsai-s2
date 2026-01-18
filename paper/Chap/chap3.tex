@@ -73,11 +73,33 @@ A small number of high-priced outliers can be observed, particularly among luxur
 
 \subsection{Model Configurations and Hyperparameter Exploration}
 
-Several configurations were explored for each model through an iterative and systematic hyperparameter tuning process. For the Random Forest model, the default configuration initially provided strong predictive performance; however, alternative configurations were evaluated to analyse the trade-off between accuracy and computational efficiency. The final Random Forest model was configured with $n\_estimators = 100$, $max\_depth = 40$, and the \textit{friedman\_mse} splitting criterion, together with bootstrap sampling and out-of-bag estimation. This configuration was selected due to its favourable balance between predictive performance and training efficiency.
+For each algorithm implemented, an extensive hyperparameter exploration was conducted within the \textit{V\_11\_Treino\_e\_Avaliacao.ipynb} notebook. Dozens of combinations were evaluated, varying parameters such as tree depth, learning rate, and regularization strengths. The results presented in Table \ref{tab:scenario_results} reflect only the \textbf{best configurations} found for each specific model type in each scenario, ensuring a fair comparison between the optimized versions of each architecture.
 
-For the Linear Regression-based approach, the default configuration was retained as the final model. A grid search over multiple regularisation strengths and mixing parameters for Elastic Net regression did not yield performance improvements, confirming that the baseline linear regression model was the most suitable choice for this dataset.
+The Final models were selected based on their balance between MAE and $R^2$. For the Random Forest, the configuration with $max\_depth = 40$ and the \textit{friedman\_mse} criterion was the most robust. For XGBoost, the "Ultra Deep" configuration ($max\_depth = 50$) proved superior in capturing complex pricing patterns, outperforming the baseline linear models.
 
-The XGBoost model required more extensive hyperparameter exploration due to its sensitivity to parameter selection. Multiple configurations were evaluated by adjusting the number of estimators, learning rate, tree depth, and sampling ratios. The final XGBoost model was configured with $n\_estimators = 120$, $learning\_rate = 0.2$, $max\_depth = 20$, and full row and feature sampling. This configuration was selected as it provided the most stable and accurate predictive behaviour among the tested alternatives.
+\subsection{Champion Model Performance Diagnostics}
+
+To further validate the predictive behavior of the selected champion model (XGBoost), diagnostic plots were generated as shown in Figure \ref{fig:best_model_plots_1} and \ref{fig:best_model_plots_2}. These visualizations are essential in regression to ensure that the model is not just achieving good metrics, but also behaving predictably across the entire price range.
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.45\textwidth]{assets/output1.png}
+  \caption{Performance Diagnostics for the Best Model - Actual vs Predicted and Residuals}
+  \label{fig:best_model_plots_1}
+\end{figure}
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.45\textwidth]{assets/output.png}
+  \caption{Performance Diagnostics for the Best Model - Detailed Metrics}
+  \label{fig:best_model_plots_2}
+\end{figure}
+
+The diagnostic analysis consists of two main components:
+\begin{enumerate}
+  \item \textbf{Actual vs. Predicted Plot}: This plot evaluates the alignment between the target values and the model's estimates. Points clustered tightly along the 45-degree identity line indicate that the model's predictions are accurate and unbiased. Any systematic deviation from this line would suggest consistent under- or over-estimation in certain price brackets.
+  \item \textbf{Residuals vs. Predicted Plot}: This plot displays the error (Residual = Actual - Predicted) on the vertical axis. In a well-fitted model, the residuals should be randomly distributed around the zero-line with no apparent pattern. A random distribution indicates that the model has successfully captured the systematic information in the data, leaving only white noise as error.
+\end{enumerate}
 
 Overall, this experimental process highlights the importance of systematic hyperparameter exploration and the careful selection of final model configurations, ensuring an optimal balance between robustness, accuracy, and computational efficiency.
 
