@@ -240,7 +240,6 @@ def preprocess_for_topsis(
             if not isinstance(pref_values, list):
                 pref_values = [pref_values]
             
-            # Logical matching: 1.0 -> 0.7 -> 0.4 based on index, 0.1 for mismatch
             if ds_col in pool.columns:
                 if pool[ds_col].dtype == object:
                     # Categorical with Ordinal Scoring
