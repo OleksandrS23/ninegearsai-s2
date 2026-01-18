@@ -79,60 +79,41 @@ A small number of high-priced outliers can be observed, particularly among luxur
 
 \subsection{Model Configurations and Hyperparameter Exploration}
 
-Several configurations were explored for each model through an iterative and systematic hyperparameter tuning process, with performance evaluated using multiple regression metrics. For the Random Forest model, the default configuration initially achieved the highest predictive performance, with an $R^2$ of 0.92 and a robust accuracy of 93.59\%. However, alternative configurations were further evaluated to analyse the trade-off between predictive accuracy and computational efficiency. A deeper-tree configuration ($n\_estimators = 100$, $max\_depth = 40$) using the \textit{friedman\_mse} splitting criterion resulted in only a marginal decrease in accuracy, while reducing training time by approximately 80\%. Given this substantial gain in computational efficiency and the minimal loss in predictive performance, this configuration was selected as the final Random Forest model.
+Several configurations were explored for each model through an iterative and systematic hyperparameter tuning process. For the Random Forest model, the default configuration initially provided strong predictive performance; however, alternative configurations were evaluated to analyse the trade-off between accuracy and computational efficiency. The final Random Forest model was configured with $n\_estimators = 100$, $max\_depth = 40$, and the \textit{friedman\_mse} splitting criterion, together with bootstrap sampling and out-of-bag estimation. This configuration was selected due to its favourable balance between predictive performance and training efficiency.
 
-For Linear Regression--based models, the default configuration also outperformed tuned alternatives. A grid search was conducted over multiple regularisation strengths ($\alpha$) and mixing parameters ($l1\_ratio$) for Elastic Net regression, but none of the tested combinations surpassed the baseline model. The default linear model achieved an $R^2$ of 0.72 and a robust accuracy of 76.37\%, indicating that additional regularisation did not lead to performance improvements for this dataset.
+For the Linear Regression-based approach, the default configuration was retained as the final model. A grid search over multiple regularisation strengths and mixing parameters for Elastic Net regression did not yield performance improvements, confirming that the baseline linear regression model was the most suitable choice for this dataset.
 
-The XGBoost model required more extensive exploration due to its sensitivity to hyperparameter selection. The default configuration initially achieved a robust accuracy of approximately 85\%. Multiple configurations were evaluated by progressively adjusting key parameters such as the number of estimators, learning rate, tree depth, and sampling ratios. Some configurations resulted in a noticeable degradation in predictive performance. Through iterative refinement—reverting parameter changes that negatively affected accuracy and exploring alternative directions—a final configuration ($n\_estimators = 120$, $learning\_rate = 0.2$, $max\_depth = 20$) was identified as the most effective. This setup achieved a robust accuracy of 96.23\% and an $R^2$ of 0.92, representing the best overall performance among the evaluated models.
+The XGBoost model required more extensive hyperparameter exploration due to its sensitivity to parameter selection. Multiple configurations were evaluated by adjusting the number of estimators, learning rate, tree depth, and sampling ratios. The final XGBoost model was configured with $n\_estimators = 120$, $learning\_rate = 0.2$, $max\_depth = 20$, and full row and feature sampling. This configuration was selected as it provided the most stable and accurate predictive behaviour among the tested alternatives.
 
-Overall, this experimental process highlights the importance of balancing predictive performance with computational efficiency. When hyperparameter adjustments led to reduced accuracy, alternative configurations were explored, ensuring that the final models reflected an optimal trade-off between robustness, accuracy, and execution time.
+Overall, this experimental process highlights the importance of systematic hyperparameter exploration and the careful selection of final model configurations, ensuring an optimal balance between robustness, accuracy, and computational efficiency.
 
 \subsection{Scenarios}
 
-The primary motivation for defining the following scenarios was to assess the impact of categorical value imputation strategies—and related preprocessing choices—on the performance of machine learning models.
+The primary motivation for defining the following scenarios was to assess the impact of categorical value imputation strategies on machine learning model performance.
 
 \subsubsection{Removal of Records with Missing \texttt{paint\_color} Values}
 
-In Scenario~2, an alternative approach was adopted for handling missing values in the \texttt{paint\_color} variable. Unlike the original scenario, where missing values were imputed, all rows containing empty values in the \texttt{paint\_color} field were removed from the dataset. In total, 42{,}070 records were eliminated from a dataset of approximately 500{,}000 observations, corresponding to about 8.4\% of the data (to be verified). This strategy corresponds to a \textit{listwise deletion} approach, whose main objective is to ensure that the dataset used for training and evaluation contains only observed data, thereby avoiding the introduction of artificial information resulting from imputation processes.
-
-By comparing this scenario with the original scenario, it becomes possible to analyse whether preserving the number of observations through imputation of the \texttt{paint\_color} variable leads to effective improvements in model evaluation metrics, or whether using a smaller but fully observed dataset yields more robust results.
+In Scenario~2, missing values in the \texttt{paint\_color} feature were handled by removing rows with empty values, rather than imputing them. This \textit{listwise deletion} approach resulted in the elimination of 42{,}070 records, or 8.4\% of the dataset. The goal was to compare whether imputing missing values or removing rows leads to better model performance.
 
 \subsubsection{Alternative Imputation Strategy for the \texttt{condition} Feature}
 
-In Scenario~3, a different strategy was applied to handle missing values in the \texttt{condition} feature, while keeping the remaining preprocessing steps consistent with the previous scenarios. As in the other scenarios, semantically similar condition categories were first standardised (e.g., \textit{Excellent} mapped to \textit{Good}, \textit{New} mapped to \textit{Like New}), and an auxiliary binary feature (\texttt{Condition\_Is\_Missing}) was created to explicitly indicate whether the original value was missing.
-
-However, unlike the previous approach—where missing values in the \texttt{condition} feature were imputed using the mode—in this scenario, missing entries were filled using the mean of the encoded condition values. Since the \texttt{condition} variable follows a natural order (\textit{Salvage} $<$ \textit{Fair} $<$ \textit{Good} $<$ \textit{Like New}), it can be treated as an ordinal feature, allowing the computation of a meaningful average that represents an intermediate condition level. By imputing the mean, this strategy reduces the dominance of the most frequent category and introduces greater variability into the imputed values, potentially capturing subtler effects of vehicle condition on price.
+In Scenario~3, missing \texttt{condition} values were imputed using the mean of the encoded values, as opposed to the mode used in the baseline. This ordinal feature was treated as a continuous variable, capturing more variability by reducing the dominance of the most frequent category, with the aim of evaluating the impact on predictive performance.
 
 \subsubsection{Alternative Fallback Imputation for the \texttt{drive} Feature}
 
-In Scenario~4, the preprocessing of the \texttt{drive} feature followed the same steps as in the original scenario up to the hierarchical imputation stage. The key difference in this scenario lies in the final fallback strategy applied to the remaining missing values. While the original scenario assigned the label \textit{unknown} to entries that could not be inferred through textual extraction or hierarchical imputation, Scenario~4 instead imputes the remaining missing values using the most frequent category of the \texttt{drive} feature.
-
-This approach treats residual missing values as belonging to the most common drivetrain configuration observed in the dataset, rather than introducing an explicit \textit{unknown} category. Since \texttt{drive} is a categorical textual feature, the use of the most frequent value represents a simple and statistically grounded fallback strategy, avoiding the creation of an additional category that could introduce noise or sparsity during the encoding process.
+In Scenario~4, missing values in the \texttt{drive} feature were imputed with the most frequent category, rather than the \textit{unknown} label used in the original scenario. This strategy avoids creating a new category, simplifying the model while still filling missing values with a statistically grounded approach.
 
 \subsubsection{Most Frequent Value Imputation for the \texttt{size} Feature}
 
-In Scenario~5, missing values in the \texttt{size} feature were imputed using a global most-frequent value strategy. Unlike the original scenario, which applied a context-aware, model-specific imputation based on \texttt{(manufacturer, model)} groupings, this scenario assigns all missing entries the single most common \texttt{size} category observed across the entire dataset.
-
-This approach treats all residual missing values as belonging to the dominant vehicle size category, rather than inferring size based on manufacturer- or model-specific patterns. While this strategy guarantees dataset completeness and simplifies the preprocessing pipeline, it may introduce bias for less frequent vehicle models by forcing them into the most common size class.
-
-The motivation for defining this scenario is to contrast a context-aware, model-specific imputation strategy with a simpler, frequency-based global approach. By comparing model performance across these scenarios, it becomes possible to evaluate how different imputation strategies affect predictive accuracy, robustness, and the preservation of realistic size distributions across vehicles.
+Scenario~5 used the most frequent value imputation for the \texttt{size} feature, assigning missing entries the most common size observed across the dataset. This global imputation contrasts with the model-specific approach in the original scenario and allows for comparison of the impact of different imputation strategies on model performance.
 
 \subsubsection{Binary Encoding for the \texttt{condition} Feature}
 
-In Scenario~6, the preprocessing of the \texttt{condition} feature was modified relative to the baseline configuration. While the original dataset represents condition categories using ordinal encoding (e.g., \textit{Salvage} = 1, \textit{Fair} = 2, \textit{Good} = 3, \textit{Like New} = 4), this scenario encodes all observed condition categories using a binary representation, creating a separate dummy feature for each category.
-
-By applying binary encoding, the model treats each condition category as an independent feature, without assuming any inherent ordering or hierarchy between them. This representation removes ordinal constraints and allows the model to learn category-specific effects directly. However, it also increases the dimensionality of the feature space and introduces sparsity, which may affect learning efficiency and generalisation.
-
-The motivation for defining this scenario is to evaluate how the models behave when condition information is represented through independent binary features and to assess the impact of removing ordinal assumptions on predictive performance, in comparison with the baseline ordinal encoding approach.
-
+In Scenario~6, the \texttt{condition} feature was encoded using binary encoding, creating a separate binary feature for each category. This approach treats each category independently, removing ordinal assumptions and increasing the dimensionality of the feature space. The goal was to assess how removing ordinal constraints affects model performance.
 
 \subsubsection{One-Hot Encoding for the \texttt{condition} Feature}
 
-In Scenario~7, an alternative version of the dataset was created by replacing the original ordinal encoding of the \texttt{condition} feature with a one-hot encoding strategy, while keeping all other preprocessing steps consistent with the baseline configuration. In the main dataset, \texttt{condition} was encoded using ordinal values to reflect its natural ordering; this scenario deliberately departs from that choice in order to evaluate the impact of treating the feature as purely nominal.
-
-The \texttt{condition} feature represents ordered vehicle condition levels (\textit{Salvage} $<$ \textit{Fair} $<$ \textit{Good} $<$ \textit{Like New}). When applying one-hot encoding, this inherent ordering is lost, as each category is represented independently through binary indicators. As a result, models are no longer able to directly capture monotonic relationships between vehicle condition and price, potentially reducing their ability to learn meaningful trends associated with gradual improvements in condition.
-
-Additionally, one-hot encoding increases the dimensionality of the feature space and introduces sparsity, particularly for less frequent condition categories. This can negatively affect learning efficiency and generalisation, especially for models that benefit from compact numerical representations. The motivation for this scenario is therefore not to improve performance, but to empirically demonstrate how disregarding the ordinal structure of the \texttt{condition} feature can lead to inferior predictive results when compared to the baseline ordinal encoding approach.
+In Scenario~7, the \texttt{condition} feature was encoded using one-hot encoding, which loses the inherent ordering of the categories. This increases the dimensionality of the feature space and may affect model efficiency and generalisation. The aim was to compare how one-hot encoding, as opposed to ordinal encoding, impacts model performance.
 
 \setlength{\tabcolsep}{18pt} % Aumenta o espaço entre as colunas
 \renewcommand{\arraystretch}{1.2}
@@ -146,33 +127,33 @@ Additionally, one-hot encoding increases the dimensionality of the feature space
 \cline{3-6}
  & & \textbf{MAE} & \textbf{MSE} & \textbf{MdAPE} & \textbf{Accuracy} \\
 \hline
-\multirow{3}{*}{Scenario 1} & Random Forest & 1964.02 & 16965976.37 & 6.89\% & 93.11\%\\
-                            & XGBoost  &  &  &  &   \\
-                            & Linear Regression  & 4946.74 & 52088875.89 & 24.32\% & 75.68\%  \\
+\multirow{3}{*}{Scenario 1} & Random Forest & 1964.25 & 16936363.00 & 6.93\% & 93.07\%\\
+                            & XGBoost  & 1863.18 & 17967954.00 & 4,86\% & 95.14\%  \\
+                            & Linear Regression  & 4948.74 & 52160721.39 & 24.30\% & 75.70\%  \\
 \hline
-\multirow{3}{*}{Scenario 2} & Random Forest & 1749.45 & 12404176.81 & 6.41\% & 93.59\%  \\
-                            & XGBoost  &  &  &  &  \\
-                            & Linear Regression  & 4638.14 & 44058568.24 & 23.63\% & 76.37\% \\
+\multirow{3}{*}{Scenario 2} & Random Forest & 1746.19 & 12378833.83 & 6.35\% & 93.65\%  \\
+                            & XGBoost  & 1639.70 & 13042243.00 & 3.79\% & 96.21\% \\
+                            & Linear Regression  & 4640.31 & 44131862.13 & 23.67\% & 76.33\% \\
 \hline
-\multirow{3}{*}{Scenario 3} & Random Forest  & 1964.02 & 16965976.37 & 6.89\% & 93.11\% \\
-                            & XGBoost  &  &  &  &  \\
-                            & Linear Regression  & 4946.74 & 52088875.89 & 24.32\% & 75.68\% \\
+\multirow{3}{*}{Scenario 3} & Random Forest  & 1975.52 & 17117112.11 & 6.92\% & 93.08\% \\
+                            & XGBoost  & 1866.35 & 17822596.00 & 4,84\% & 95.16\% \\
+                            & Linear Regression  & 4946.74 & 52091952.62 & 24.33\% & 75.67\% \\
 \hline
-\multirow{3}{*}{Scenario 4} & Random Forest  & 1971.86 & 17071818.19 & 6.94\% & 93.06\% \\
-                            & XGBoost  &  &  &  &  \\
-                            & Linear Regression  & 4946.94 & 52102572.89 & 24.30\% & 75.70\% \\
+\multirow{3}{*}{Scenario 4} & Random Forest  & 1970.91 & 17085926.99 & 6.93\% & 93.07\% \\
+                            & XGBoost  & 1874.19 & 17999300.00 & 4,84\% & 95.16\% \\
+                            & Linear Regression  & 4949.23 & 52162245.62 & 24.33\% & 75.67\% \\
 \hline
-\multirow{3}{*}{Scenario 5} & Random Forest  & 1966.88 & 16967801.85 & 6.89\% & 93.11\% \\
-                            & XGBoost  &  &  &  &  \\
-                            & Linear Regression  & 4945.95 & 52085495.44 & 24.29\% & 75.71\% \\
+\multirow{3}{*}{Scenario 5} & Random Forest  & 1973.72 & 17095756.45 & 6.91\% & 93.09\% \\
+                            & XGBoost  & 1871.34 & 17973608.00 & 4,89\% & 95.11\% \\
+                            & Linear Regression  & 4947.59 & 52135309.92 & 24.30\% & 75.70\% \\
 \hline
 \multirow{3}{*}{Scenario 6} & Random Forest  & 1968.21 &  17025507.16 & 6.89\% & 93.11\% \\
-                            & XGBoost  &  &  &  &  \\
-                            & Linear Regression & 4946.10 & 52092181.65 & 24.32\% & 75.68\% \\
+                            & XGBoost  & 1878.76 & 18209456.00 & 4,91\% & 95.09\% \\
+                            & Linear Regression & 4947.20 & 52105658.01 & 24.32\% & 75.68\% \\
 \hline
-\multirow{3}{*}{Scenario 7} & Random Forest  & 1971.09 & 16980970.03 & 6.93\% & 93.07\% \\
-                            & XGBoost  &  &  &  &  \\
-                            & Linear Regression  & 4947.02 & 52130818.23  & 24.35\% & 75.65\% \\
+\multirow{3}{*}{Scenario 7} & Random Forest  & 1977.92 & 17105018.81 & 6.98\% & 93.02\% \\
+                            & XGBoost  & 1883.99 & 18104526.00 & 4,97\% & 95.03\% \\
+                            & Linear Regression  & 4946.32 & 52091532.60  & 24.27\% & 75.73\% \\
 
 \hline
 
