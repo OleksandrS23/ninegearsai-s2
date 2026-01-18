@@ -119,7 +119,6 @@ class PricePredictor:
             
             # 2. Create input DataFrame for encoders
             # Note: TargetEncoder was fitted on 16 columns including 'price'
-            # We must provide exactly these columns in order to satisfy its internal check
             cols_order = [
                 'price', 'manufacturer', 'model', 'condition', 'cylinders', 'fuel',
                 'odometer', 'title_status', 'transmission', 'drive', 'size', 'type',
@@ -155,7 +154,6 @@ class PricePredictor:
                 X = self.binary_encoder.transform(X)
 
             # Ensure columns are in the correct order for the scaler/model
-            # The model expects exactly 31 features (based on vehicles_v9_encoded.csv which had 32 columns including 'price')
             if self.scaler and hasattr(self.scaler, 'feature_names_in_'):
                 # Ensure all required columns are present (some might be missing from OHE/Binary if value was never seen)
                 for col in self.scaler.feature_names_in_:
@@ -163,20 +161,15 @@ class PricePredictor:
                         X[col] = 0
                 X = X[self.scaler.feature_names_in_]
             
-            # Select only numeric columns just in case
             X = X.select_dtypes(include=['number'])
             
-            # Final check on columns (remove 'price' if it somehow snuck in)
+            # Final check on columns
             if 'price' in X.columns:
                 X = X.drop(columns=['price'])
 
             # 4. Predict
-            # Passing the DataFrame directly to avoid the 'feature names' warning
             if self.scaler:
                 X_scaled = self.scaler.transform(X)
-                # Wrap back into DataFrame to maintain names for the model if needed, 
-                # although many models accept the scaled numpy array fine.
-                # To be fully safe and avoid warnings in the model too:
                 pred = self.model.predict(X_scaled)
             else:
                 pred = self.model.predict(X)
@@ -248,7 +241,6 @@ def preprocess_for_topsis(
                 pref_values = [pref_values]
             
             # Logical matching: 1.0 -> 0.7 -> 0.4 based on index, 0.1 for mismatch
-            # We use lower() for comparison if it's a string column
             if ds_col in pool.columns:
                 if pool[ds_col].dtype == object:
                     # Categorical with Ordinal Scoring
@@ -259,7 +251,7 @@ def preprocess_for_topsis(
                             val_lower = str(x).lower()
                             if val_lower in prefs_lower:
                                 idx = prefs_lower.index(val_lower)
-                                return max(0.1, 1.0 - (idx * 0.3))
+                                return max(0.1, 1.0 - (idx * 0.1))
                             return 0.1
                         except:
                             return 0.1
@@ -276,7 +268,7 @@ def preprocess_for_topsis(
                                     idx = pref_values.index(x)
                                 else:
                                     idx = pref_values.index(str(x))
-                                return max(0.1, 1.0 - (idx * 0.3))
+                                return max(0.1, 1.0 - (idx * 0.1))
                             except:
                                 return 1.0 # Default match
                         return 0.1
