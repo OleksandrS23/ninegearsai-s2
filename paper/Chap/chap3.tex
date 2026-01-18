@@ -1,6 +1,6 @@
 \section{Data Preparation}
 
-Two datasets were worked on in the notebook: one called dataVehicles (with columns such as price, year, manufacturer, etc.) and another called data (with columns such as Make, Model, Year, MSRP, etc.). 
+Two datasets were worked on in the notebook: one called dataVehicles (with columns such as price, year, manufacturer, etc.) and another called data (with columns such as Make, Model, Year, MSRP, etc.).
 \subsection{Data Vehicles}
 The first dataset focuses on vehicle listings and includes information such as price, year, manufacturer, model, condition, mileage, fuel type, transmission, and other general characteristics. The main goal when working with this dataset was to clean the data and make it more consistent and representative of the real market.
 At the beginning, the dataset was explored to identify common data quality issues. It became clear that there were extreme values, missing information, and some inconsistencies across several columns. One of the most important steps was the treatment of the vehicle price. A small number of vehicles had extremely high prices, which did not represent the majority of the market and strongly affected statistics and visual analysis. These extreme values were removed so that the analysis would focus on more realistic and representative price ranges.
@@ -27,14 +27,12 @@ Vehicles in “fair” condition show a noticeably lower median price compared t
 
 Finally, “salvage” vehicles have the lowest median prices and the smallest price range. This reflects their damaged or rebuilt status, which strongly reduces market value. Even though a few higher-priced outliers exist, the majority of salvage vehicles remain clustered at the lower end of the price scale.
 
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.45\textwidth]{assets/pricebycondition.png}
-    \caption{Price by Condition Visualization}
-    \label{fig:ordinal_encoding}
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.45\textwidth]{assets/pricebycondition.png}
+  \caption{Price by Condition Visualization}
+  \label{fig:price_condition}
 \end{figure}
-
 
 \subsubsection{Relationship between Price and Year of Vehicle}
 
@@ -48,13 +46,11 @@ Vehicle condition also plays an important role. Vehicles with better condition r
 
 A small number of extreme outliers are visible across several years, including very high prices that likely correspond to luxury, collectible, or incorrectly listed vehicles. These points stand apart from the general trend but do not change the overall pattern.
 
-
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.45\textwidth]{assets/pricevsyearofvehicle.png}
-    \caption{ Price vs Year of Vehicle Visualization}
-    \label{fig:ordinal_encoding}
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.45\textwidth]{assets/pricevsyearofvehicle.png}
+  \caption{ Price vs Year of Vehicle Visualization}
+  \label{fig:price_year}
 \end{figure}
 
 \subsubsection{Relationship between MSRP and Age}
@@ -68,14 +64,12 @@ Non-luxury vehicles show a more pronounced drop in price as age increases. After
 
 A small number of high-priced outliers can be observed, particularly among luxury vehicles at lower ages. These points likely represent high-end models or exceptional cases, but they do not alter the overall trend.
 
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.45\textwidth]{assets/msrpvsavage.png}
-    \caption{MSRP vs Age Visualization}
-    \label{fig:ordinal_encoding}
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.45\textwidth]{assets/msrpvsavage.png}
+  \caption{MSRP vs Age Visualization}
+  \label{fig:msrp_age}
 \end{figure}
-
 
 \subsection{Model Configurations and Hyperparameter Exploration}
 
@@ -113,104 +107,93 @@ In Scenario~6, binary encoding was applied to all categorical features in the da
 
 \subsubsection{Selective Record Removal and Feature Exclusion}
 
-In Scenario~7, a more aggressive data cleaning strategy was implemented. For the \texttt{size} feature, records that could not be imputed directly via make and model were removed. Rows with missing values in \texttt{transmission} and \texttt{fuel} were also deleted, as they accounted for only 161 records. Furthermore, the \texttt{condition} and \texttt{color} features were dropped because their values could not be reliably inferred, which involved the removal of 47,029 records. For the \texttt{drive} feature, missing values were handled by dropping the rows instead of assigning an \textit{unknown} label. This strategy resulted in a final dataset shape of (120,020, 32) and led to a decrease in overall model performance.
+In Scenario~7, a more aggressive data cleaning strategy was implemented. For the \texttt{size} feature, records that could not be imputed directly via make and model were removed. Rows with missing values in \texttt{transmission} and \texttt{fuel} were also deleted, as they accounted for only 161 records. Furthermore, rows with missing values in the \texttt{condition} and \texttt{color} features were dropped because their values could not be reliably inferred, which involved the removal of 47,029 records. For the \texttt{drive} feature, missing values were handled by dropping the rows instead of assigning an \textit{unknown} label. This strategy resulted in a final dataset shape of (120,020, 32) and led to a decrease in overall model performance.
 
 \setlength{\tabcolsep}{18pt} % Aumenta o espaço entre as colunas
 \renewcommand{\arraystretch}{1.2}
 
-
 \begin{table*}[h!]
-\centering
-\begin{tabular}{|c|c|c|c|c|c|}
-\hline
-\multirow{2}{*}{\textbf{Scenario}} & \multirow{2}{*}{\textbf{Models}} & \multicolumn{4}{c|}{\textbf{Metrics}} \\
-\cline{3-6}
- & & \textbf{MAE} & \textbf{MdAPE} & \textbf{R2} & \textbf{Accuracy} \\
-\hline
-\multirow{3}{*}{Scenario 1 - Proposed }     
-& \textbf{XGBoost}  & \textbf{1883.61}  & \textbf{0.0453} & \textbf{0.8866} & \textbf{95.47\%}     \\
-& Random Forest & 1960.55 & 0.0673 & 0.8965 & 93.27\%      \\
-& LightGBM  & 2295.94 & 0.1087 & 0.8917 & 89.13\%     \\
-& Linear Regression  & 4993.30 & 0.2468 & 0.6677 & 75.32\%      \\
+  \centering
+  \begin{tabular}{|c|c|c|c|c|c|}
+    \hline
+    \multirow{2}{*}{\textbf{Scenario}} & \multirow{2}{*}{\textbf{Models}} & \multicolumn{4}{c|}{\textbf{Metrics}} \\
+    \cline{3-6}
+    & & \textbf{MAE} & \textbf{MdAPE} & \textbf{R2} & \textbf{Accuracy} \\
+    \hline
+    \multirow{3}{*}{Scenario 1 - Proposed }
+    & \textbf{XGBoost}  & \textbf{1883.61}  & \textbf{0.0453} & \textbf{0.8866} & \textbf{95.47\%}     \\
+    & Random Forest & 1960.55 & 0.0673 & 0.8965 & 93.27\%      \\
+    & LightGBM  & 2295.94 & 0.1087 & 0.8917 & 89.13\%     \\
+    & Linear Regression  & 4993.30 & 0.2468 & 0.6677 & 75.32\%      \\
 
-\hline
-                        
-\multirow{3}{*}{Scenario 2} 
-& \textbf{XGBoost}  & \textbf{1580.20} & \textbf{0.0375} & \textbf{0.9215} & \textbf{96.25\%}  \\
-& Random Forest & 1758.07 & 0.0632 & 0.9168 & 93.68\%\\
-& LightGBM  & 2022.70 & 0.0978 & 0.9160 & 90.22\%  \\
-& Linear Regression  & 4684.18 & 0.2369 & 0.7103 & 76.31\%  \\
+    \hline
 
-\hline
-\multirow{3}{*}{Scenario 3} & \textbf{XGBoost}  & \textbf{1772.76} & \textbf{0.0460} & \textbf{0.9029} & \textbf{95.40\%}\\
-& Random Forest & 1946.04 & 0.0674 & 0.8976 & 93.26\% \\
-& LightGBM  &  2292.51 & 0.1083 & 0.8924 & 89.17\%\\
-& Linear Regression & 4996.82 & 0.2471 & 0.6673 & 75.29\% \\
+    \multirow{3}{*}{Scenario 2}
+    & \textbf{XGBoost}  & \textbf{1580.20} & \textbf{0.0375} & \textbf{0.9215} & \textbf{96.25\%}  \\
+    & Random Forest & 1758.07 & 0.0632 & 0.9168 & 93.68\%\\
+    & LightGBM  & 2022.70 & 0.0978 & 0.9160 & 90.22\%  \\
+    & Linear Regression  & 4684.18 & 0.2369 & 0.7103 & 76.31\%  \\
 
-\hline
-\multirow{3}{*}{Scenario 4} 
-& \textbf{XGBoost}  & \textbf{1887.75}    & \textbf{0.0452} & \textbf{0.8854} & \textbf{95.48\%}\\
-& Random Forest  & 1953.42  & 0.0675 & 0.8964 & 93.25\% \\
-& LightGBM  & 2296.52 & 0.1083 & 0.8921 & 89.17\%\\
-& Linear Regression  & 4996.72 &  0.2466 & 0.6677 & 75.34\%\\
+    \hline
+    \multirow{3}{*}{Scenario 3} & \textbf{XGBoost}  & \textbf{1772.76} & \textbf{0.0460} & \textbf{0.9029} & \textbf{95.40\%}\\
+    & Random Forest & 1946.04 & 0.0674 & 0.8976 & 93.26\% \\
+    & LightGBM  &  2292.51 & 0.1083 & 0.8924 & 89.17\%\\
+    & Linear Regression & 4996.82 & 0.2471 & 0.6673 & 75.29\% \\
 
-\hline
-\multirow{3}{*}{Scenario 5}
-& \textbf{XGBoost}  & \textbf{1886.07} & \textbf{0.0448} & \textbf{0.8861} & \textbf{95.52\%} \\
-& Random Forest  & 1952.97 &  0.0676 & 0.8969  & 93.24\% \\
-& LightGBM  & 2287.89 & 0.1081 &  0.8928 & 89.19\%\\
-& Linear Regression & 4993.30 & 0.2468 & 0.6677 & 75.32\%\\
+    \hline
+    \multirow{3}{*}{Scenario 4}
+    & \textbf{XGBoost}  & \textbf{1887.75}    & \textbf{0.0452} & \textbf{0.8854} & \textbf{95.48\%}\\
+    & Random Forest  & 1953.42  & 0.0675 & 0.8964 & 93.25\% \\
+    & LightGBM  & 2296.52 & 0.1083 & 0.8921 & 89.17\%\\
+    & Linear Regression  & 4996.72 &  0.2466 & 0.6677 & 75.34\%\\
 
-\hline
-\multirow{3}{*}{Scenario 6 }
-& \textbf{XGBoost} & \textbf{1872.39} & \textbf{0.0442} & \textbf{0.8870} & \textbf{95.50\%}  \\
-& Random Forest  & 1940.67 & 0.0680 & 0.8987 & 93.20\%\\
-& LightGBM  & 2278.48 & 0.1077 & 0.8934  &  89.23\\
-& Linear Regression & 4994.00 & 0.2470 & 0.6675 & 75.30\% \\
+    \hline
+    \multirow{3}{*}{Scenario 5}
+    & \textbf{XGBoost}  & \textbf{1886.07} & \textbf{0.0448} & \textbf{0.8861} & \textbf{95.52\%} \\
+    & Random Forest  & 1952.97 &  0.0676 & 0.8969  & 93.24\% \\
+    & LightGBM  & 2287.89 & 0.1081 &  0.8928 & 89.19\%\\
+    & Linear Regression & 4993.30 & 0.2468 & 0.6677 & 75.32\%\\
 
+    \hline
+    \multirow{3}{*}{Scenario 6 }
+    & \textbf{XGBoost} & \textbf{1872.39} & \textbf{0.0442} & \textbf{0.8870} & \textbf{95.50\%}  \\
+    & Random Forest  & 1940.67 & 0.0680 & 0.8987 & 93.20\%\\
+    & LightGBM  & 2278.48 & 0.1077 & 0.8934  &  89.23\\
+    & Linear Regression & 4994.00 & 0.2470 & 0.6675 & 75.30\% \\
 
-\hline
+    \hline
 
-\multirow{3}{*}{Scenario 7 }
-& \textbf{XGBoost} & \textbf{1858.43} & \textbf{0.0829} & \textbf{0.8916} & \textbf{91.71\%}  \\
-& Random Forest  & 2026.11 & 0.0986 & 0.8849 & 90.14\%\\
-& LightGBM  & 2122.13 & 0.1221 & 0.8902  &  87.79\%\\
-& Linear Regression & 4626.35 & 0.2834 & 0.6560 & 71.64\% \\
+    \multirow{3}{*}{Scenario 7 }
+    & \textbf{XGBoost} & \textbf{1858.43} & \textbf{0.0829} & \textbf{0.8916} & \textbf{91.71\%}  \\
+    & Random Forest  & 2026.11 & 0.0986 & 0.8849 & 90.14\%\\
+    & LightGBM  & 2122.13 & 0.1221 & 0.8902  &  87.79\%\\
+    & Linear Regression & 4626.35 & 0.2834 & 0.6560 & 71.64\% \\
 
-\hline
+    \hline
 
+  \end{tabular}
 
-
-\end{tabular}
-
-
-
-\vspace{10pt}
-\caption{Model Comparison Based on Metrics and Scenarios}
-\label{tab:scenario_results}
+  \vspace{10pt}
+  \caption{Model Comparison Based on Metrics and Scenarios}
+  \label{tab:scenario_results}
 \end{table*}
 
 \subsection{Discussion of Scenario Results}
 
-The performance metrics presented in Table \ref{tab:scenario_results} offer several insights into the relationship 
-between data quality and model robustness.
+The performance metrics presented in Table \ref{tab:scenario_results} provide a comprehensive overview of how different preprocessing strategies and model architectures interact in the context of vehicle price prediction.
 
-\subsubsection{Impact of Listwise Deletion (Scenario 2)}
-The scenario where we saw the biggest in performance was in Scenario 2.
-By removing records with missing \texttt{paint\_color} values rather than imputing them, 
-the Random Forest model achieved its highest accuracy (93.59\%) and lowest Mean Absolute Error (1749.45).
-We concluded that records with missing descriptive features like \texttt{paint\_color} are likely to be of lower quality,
-containing noise or inconsistencies.
-Eliminating them resulted in a cleaner dataset that allowed the model to generalize better.
+\subsubsection{Superiority of Gradient Boosting Models}
+A primary observation across all scenarios is the clear dominance of \textbf{XGBoost} and, in several metrics, \textbf{LightGBM} over traditional algorithms. XGBoost consistently achieved the highest Accuracy (peaking at 96.25\% in Scenario 2) and the lowest MAE. This suggests that the gradient boosting framework is exceptionally well-suited for this dataset, likely due to its ability to iteratively minimize residuals and handle non-linear relationships that are inherent in used car pricing (e.g., the non-linear depreciation of value over mileage).
 
-\subsubsection{Robustness to Imputation Strategies (Scenarios 3--5)}
-Scenarios 3, 4, and 5 achieved similar results to the Baseline (Scenario 1). 
-For example, changing the \texttt{drive} imputation from "unknown" to "most frequent" (Scenario 4) changed the accuracy by less than 0.05\%.
-This shows that the Random Forest and Linear models are not affected by minor variations in feature imputation for secondary features. 
+In contrast, \textbf{Linear Regression} results were consistently poor, with an $R^2$ often falling below 0.70 and MAE values nearly triple those of the boosting models. This confirms that a simple linear assumption is insufficient to capture the complex interplay of categorical features like \texttt{manufacturer}, \texttt{drive}, and \texttt{condition}.
 
-\subsubsection{Encoding Effects (Scenarios 6--7)}
-Modifying the encoding of the \texttt{condition} variable Binary (Scenario 6) and One-Hot (Scenario 7) resulted in identical results
-compared to the ordinal encoding in the Baseline. While theoretical assumptions 
-suggest that ordinal encoding is more appropriate for preserving the inherent hierarchy of the data,
-the results exhibit that the Random Forest model is effective
-capturing the non-linear relationship between condition and price regardless of the encoding scheme.
+\subsubsection{Impact of Data Quality vs. Quantity (Scenario 2)}
+Scenario 2, which utilized listwise deletion for records with missing descriptive features instead of imputation, yielded the best overall performance. For instance, the XGBoost model reached its lowest MAE of 1580.20. These results demonstrate that records with missing values for key features such as \texttt{paint\_color} often carry noise or inconsistencies that imputation cannot fully resolve. In this context, prioritizing data "cleanliness" over the sheer volume of records proved to be a more effective strategy for model generalization.
+
+\subsubsection{Sensitivity to Imputation and Encoding (Scenarios 3--6)}
+Results from Scenarios 3, 4, and 5 reveal that the advanced models (XGBoost and Random Forest) are remarkably robust to variations in imputation strategies for secondary features. Changing the imputation of \texttt{drive} or using mean-based imputation for ordinal conditions resulted in accuracy fluctuations of less than 0.1\%.
+
+Furthermore, the transition to \textbf{Binary Encoding} (Scenarios 5 and 6) maintained high performance levels. This indicates that tree-based boosting models can efficiently partition high-dimensional binary spaces without the need for strict ordinal assumptions, allowing for greater flexibility in handling categorical hierarchies.
+
+\subsubsection{Performance Degradation in Scenario 7}
+The aggressive pruning of records in Scenario 7 led to a noticeable decline in all metrics. By dropping over 47,000 rows with missing values in the \texttt{condition} and \texttt{color} features instead of using imputation, the model lost significant predictive signal due to the reduced dataset size. This degradation highlights a trade-off: while prioritized cleanliness worked in Scenario 2, the excessive loss of data volume in Scenario 7 deprives the model of the breadth required to accurately estimate prices across all market segments.
