@@ -64,8 +64,8 @@ export default function Dashboard() {
   });
   const [loading, setLoading] = useState(false);
   const [marketplaceInfo, setMarketplaceInfo] = useState({
-    odometer: 50000,
-    condition: "excellent",
+    odometer: 100000,
+    condition: "good",
     title_status: "clean",
     paint_color: "silver"
   });
