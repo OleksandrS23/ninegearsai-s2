@@ -39,7 +39,8 @@ While machine learning models focus on accurate value estimation,
 the final stage of a recommendation system involves selecting the best alternative from a set of options. 
 Multi-Criteria Decision Making (MCDM) methods are broadly applied to solve problems where users must balance conflicting objectives, 
 such as cost versus performance. Among these methods, the Technique for Order of Preference by Similarity to Ideal Solution (TOPSIS)
-is the preferred technique due to its intuitive logic of identifying mathematically nearest to the best possible combination of attributes.
+is the preferred technique due to its intuitive logic of identifying the alternative 
+mathematically nearest to the best possible combination of attributes.
 
 A significant recent contribution to this field is the work of \cite{eken2025topsis}, who investigated the purchasing decisions of consumers in 
 the luxury electric vehicle (EV) market. Eken applied the TOPSIS method to rank high-end electric vehicles evaluating them against distinct technical
@@ -48,9 +49,9 @@ and economic criteria. The study prioritized attributes including driving range,
 Eken's research demonstrated that TOPSIS effectively mirrors the human decision-making process when
 comparing vehicles with distinct trade-offs. Eken results emphasized that luxury consumers prioritize technical metrics over price, 
 validating the method's robustness in capturing distinct user priorities.
-
-While \cite{eken2025topsis} focused exclusively on new, high-end electric vehicles with static specifications, 
-this work extends the application of TOPSIS to the broader used car market.
 \subsection{Key Conclusions}
 
 The literature establishes a clear progression: ensemble methods (XGBoost, Random Forest) substantially outperform linear models; deep learning approaches achieve superior accuracy on large datasets; and advanced architectures enable uncertainty quantification essential for real-world deployment. Feature importance studies consistently identify vehicle specifications (make, model, horsepower, engine type, drivetrain) and operational history (mileage, age) as dominant price drivers. The choice of algorithm involves a trade-off between accuracy and computational efficiency, with XGBoost emerging as an optimal balance for practical car price prediction systems.
+
+Regarding decision support, the review calls attention to the fact that price prediction alone is insufficient for user recommendations. 
+Methods like TOPSIS provide the necessary mathematical framework to rank vehicles based on multi-dimensional user preferences.
