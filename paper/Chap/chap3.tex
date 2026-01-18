@@ -93,7 +93,7 @@ The primary motivation for defining the following scenarios was to assess the im
 
 \subsubsection{Removal of Records with Missing \texttt{paint\_color} Values}
 
-In Scenario~2, missing values in the \texttt{paint\_color} feature were handled by removing rows with empty values, rather than imputing them. This \textit{listwise deletion} approach resulted in the elimination of 42{,}070 records, or 8.4\% of the dataset. The goal was to compare whether imputing missing values or removing rows leads to better model performance.
+In Scenario~2, missing values in the \texttt{paint\_color} feature were handled by removing rows with empty values, rather than imputing them. This \textit{listwise deletion} approach resulted in the elimination of 42{,}208 records, or approximately 8\% of the dataset. The goal was to compare whether imputing missing values or removing rows leads to better model performance.
 
 \subsubsection{Alternative Imputation Strategy for the \texttt{condition} Feature}
 
@@ -103,17 +103,17 @@ In Scenario~3, missing \texttt{condition} values were imputed using the mean of 
 
 In Scenario~4, missing values in the \texttt{drive} feature were imputed with the most frequent category, rather than the \textit{unknown} label used in the original scenario. This strategy avoids creating a new category, simplifying the model while still filling missing values with a statistically grounded approach.
 
-\subsubsection{Most Frequent Value Imputation for the \texttt{size} Feature}
-
-Scenario~5 used the most frequent value imputation for the \texttt{size} feature, assigning missing entries the most common size observed across the dataset. This global imputation contrasts with the model-specific approach in the original scenario and allows for comparison of the impact of different imputation strategies on model performance.
-
 \subsubsection{Binary Encoding for the \texttt{condition} Feature}
 
-In Scenario~6, the \texttt{condition} feature was encoded using binary encoding, creating a separate binary feature for each category. This approach treats each category independently, removing ordinal assumptions and increasing the dimensionality of the feature space. The goal was to assess how removing ordinal constraints affects model performance.
+In Scenario~5, the \texttt{condition} feature was encoded using binary encoding, creating a separate binary feature for each category. This approach treats each category independently, removing ordinal assumptions and increasing the dimensionality of the feature space. The goal was to assess how removing ordinal constraints affects model performance.
 
-\subsubsection{One-Hot Encoding for the \texttt{condition} Feature}
+\subsubsection{Binary Encoding for All Categorical Features}
 
-In Scenario~7, the \texttt{condition} feature was encoded using one-hot encoding, which loses the inherent ordering of the categories. This increases the dimensionality of the feature space and may affect model efficiency and generalisation. The aim was to compare how one-hot encoding, as opposed to ordinal encoding, impacts model performance.
+In Scenario~6, binary encoding was applied to all categorical features in the dataset. This technique represents categories as binary digits, resulting in a more compact feature space compared to one-hot encoding while avoiding the assumptions of ordinal encoding. The goal was to assess how applying this encoding strategy globally across all categorical variables influences model performance and scalability.
+
+\subsubsection{Selective Record Removal and Feature Exclusion}
+
+In Scenario~7, a more aggressive data cleaning strategy was implemented. For the \texttt{size} feature, records that could not be imputed directly via make and model were removed. Rows with missing values in \texttt{transmission} and \texttt{fuel} were also deleted, as they accounted for only 161 records. Furthermore, the \texttt{condition} and \texttt{color} features were dropped because their values could not be reliably inferred, which involved the removal of 47,029 records. For the \texttt{drive} feature, missing values were handled by dropping the rows instead of assigning an \textit{unknown} label. This strategy resulted in a final dataset shape of (120,020, 32) and led to a decrease in overall model performance.
 
 \setlength{\tabcolsep}{18pt} % Aumenta o espaço entre as colunas
 \renewcommand{\arraystretch}{1.2}
@@ -125,41 +125,69 @@ In Scenario~7, the \texttt{condition} feature was encoded using one-hot encoding
 \hline
 \multirow{2}{*}{\textbf{Scenario}} & \multirow{2}{*}{\textbf{Models}} & \multicolumn{4}{c|}{\textbf{Metrics}} \\
 \cline{3-6}
- & & \textbf{MAE} & \textbf{MSE} & \textbf{MdAPE} & \textbf{Accuracy} \\
+ & & \textbf{MAE} & \textbf{MdAPE} & \textbf{R2} & \textbf{Accuracy} \\
 \hline
-\multirow{3}{*}{Scenario 1} & Random Forest & 1964.25 & 16936363.00 & 6.93\% & 93.07\%\\
-                            & XGBoost  & 1863.18 & 17967954.00 & 4,86\% & 95.14\%  \\
-                            & Linear Regression  & 4948.74 & 52160721.39 & 24.30\% & 75.70\%  \\
-\hline
-\multirow{3}{*}{Scenario 2} & Random Forest & 1746.19 & 12378833.83 & 6.35\% & 93.65\%  \\
-                            & XGBoost  & 1639.70 & 13042243.00 & 3.79\% & 96.21\% \\
-                            & Linear Regression  & 4640.31 & 44131862.13 & 23.67\% & 76.33\% \\
-\hline
-\multirow{3}{*}{Scenario 3} & Random Forest  & 1975.52 & 17117112.11 & 6.92\% & 93.08\% \\
-                            & XGBoost  & 1866.35 & 17822596.00 & 4,84\% & 95.16\% \\
-                            & Linear Regression  & 4946.74 & 52091952.62 & 24.33\% & 75.67\% \\
-\hline
-\multirow{3}{*}{Scenario 4} & Random Forest  & 1970.91 & 17085926.99 & 6.93\% & 93.07\% \\
-                            & XGBoost  & 1874.19 & 17999300.00 & 4,84\% & 95.16\% \\
-                            & Linear Regression  & 4949.23 & 52162245.62 & 24.33\% & 75.67\% \\
-\hline
-\multirow{3}{*}{Scenario 5} & Random Forest  & 1973.72 & 17095756.45 & 6.91\% & 93.09\% \\
-                            & XGBoost  & 1871.34 & 17973608.00 & 4,89\% & 95.11\% \\
-                            & Linear Regression  & 4947.59 & 52135309.92 & 24.30\% & 75.70\% \\
-\hline
-\multirow{3}{*}{Scenario 6} & Random Forest  & 1968.21 &  17025507.16 & 6.89\% & 93.11\% \\
-                            & XGBoost  & 1878.76 & 18209456.00 & 4,91\% & 95.09\% \\
-                            & Linear Regression & 4947.20 & 52105658.01 & 24.32\% & 75.68\% \\
-\hline
-\multirow{3}{*}{Scenario 7} & Random Forest  & 1977.92 & 17105018.81 & 6.98\% & 93.02\% \\
-                            & XGBoost  & 1883.99 & 18104526.00 & 4,97\% & 95.03\% \\
-                            & Linear Regression  & 4946.32 & 52091532.60  & 24.27\% & 75.73\% \\
+\multirow{3}{*}{Scenario 1 - Proposed }     
+& \textbf{XGBoost}  & \textbf{1883.61}  & \textbf{0.0453} & \textbf{0.8866} & \textbf{95.47\%}     \\
+& Random Forest & 1960.55 & 0.0673 & 0.8965 & 93.27\%      \\
+& LightGBM  & 2295.94 & 0.1087 & 0.8917 & 89.13\%     \\
+& Linear Regression  & 4993.30 & 0.2468 & 0.6677 & 75.32\%      \\
 
 \hline
+                        
+\multirow{3}{*}{Scenario 2} 
+& \textbf{XGBoost}  & \textbf{1580.20} & \textbf{0.0375} & \textbf{0.9215} & \textbf{96.25\%}  \\
+& Random Forest & 1758.07 & 0.0632 & 0.9168 & 93.68\%\\
+& LightGBM  & 2022.70 & 0.0978 & 0.9160 & 90.22\%  \\
+& Linear Regression  & 4684.18 & 0.2369 & 0.7103 & 76.31\%  \\
+
+\hline
+\multirow{3}{*}{Scenario 3} & \textbf{XGBoost}  & \textbf{1772.76} & \textbf{0.0460} & \textbf{0.9029} & \textbf{95.40\%}\\
+& Random Forest & 1946.04 & 0.0674 & 0.8976 & 93.26\% \\
+& LightGBM  &  2292.51 & 0.1083 & 0.8924 & 89.17\%\\
+& Linear Regression & 4996.82 & 0.2471 & 0.6673 & 75.29\% \\
+
+\hline
+\multirow{3}{*}{Scenario 4} 
+& \textbf{XGBoost}  & \textbf{1887.75}    & \textbf{0.0452} & \textbf{0.8854} & \textbf{95.48\%}\\
+& Random Forest  & 1953.42  & 0.0675 & 0.8964 & 93.25\% \\
+& LightGBM  & 2296.52 & 0.1083 & 0.8921 & 89.17\%\\
+& Linear Regression  & 4996.72 &  0.2466 & 0.6677 & 75.34\%\\
+
+\hline
+\multirow{3}{*}{Scenario 5}
+& \textbf{XGBoost}  & \textbf{1886.07} & \textbf{0.0448} & \textbf{0.8861} & \textbf{95.52\%} \\
+& Random Forest  & 1952.97 &  0.0676 & 0.8969  & 93.24\% \\
+& LightGBM  & 2287.89 & 0.1081 &  0.8928 & 89.19\%\\
+& Linear Regression & 4993.30 & 0.2468 & 0.6677 & 75.32\%\\
+
+\hline
+\multirow{3}{*}{Scenario 6 }
+& \textbf{XGBoost} & \textbf{1872.39} & \textbf{0.0442} & \textbf{0.8870} & \textbf{95.50\%}  \\
+& Random Forest  & 1940.67 & 0.0680 & 0.8987 & 93.20\%\\
+& LightGBM  & 2278.48 & 0.1077 & 0.8934  &  89.23\\
+& Linear Regression & 4994.00 & 0.2470 & 0.6675 & 75.30\% \\
+
+
+\hline
+
+\multirow{3}{*}{Scenario 7 }
+& \textbf{XGBoost} & \textbf{1858.43} & \textbf{0.0829} & \textbf{0.8916} & \textbf{91.71\%}  \\
+& Random Forest  & 2026.11 & 0.0986 & 0.8849 & 90.14\%\\
+& LightGBM  & 2122.13 & 0.1221 & 0.8902  &  87.79\%\\
+& Linear Regression & 4626.35 & 0.2834 & 0.6560 & 71.64\% \\
+
+\hline
+
+
 
 \end{tabular}
+
+
+
+\vspace{10pt}
 \caption{Model Comparison Based on Metrics and Scenarios}
-\label{tab:scenario_results} 
+\label{tab:scenario_results}
 \end{table*}
 
 \subsection{Discussion of Scenario Results}
