@@ -17,7 +17,7 @@ Some columns that added little value or increased complexity without clear benef
 \subsection{Data Cleaned Results}
 \subsubsection{Relationship between Price and Condition}
 
-The diagram shows the distribution of vehicle prices according to their condition, using a boxplot representation. Overall, it is clear that vehicle condition has a strong influence on price levels and price variability.
+The Fig \ref{fig:price_condition} shows the distribution of vehicle prices according to their condition, using a boxplot representation. Overall, it is clear that vehicle condition has a strong influence on price levels and price variability.
 
 Vehicles classified as “like new” present the highest median prices, indicating that cars in near-new condition tend to be valued significantly higher. This category also shows a wide spread of prices, with many high-value outliers, reflecting the presence of premium and luxury vehicles in excellent condition.
 
@@ -36,7 +36,7 @@ Finally, “salvage” vehicles have the lowest median prices and the smallest p
 
 \subsubsection{Relationship between Price and Year of Vehicle}
 
-The diagram illustrates the relationship between the price of vehicles and their year of manufacture, with each point representing a vehicle. The colours indicate the vehicle’s condition using an ordinal scale, allowing the comparison of price patterns across different conditions.
+The Fig \ref{fig:price_year} illustrates the relationship between the price of vehicles and their year of manufacture, with each point representing a vehicle. The colours indicate the vehicle’s condition using an ordinal scale, allowing the comparison of price patterns across different conditions.
 
 Overall, there is a clear trend showing that newer vehicles tend to have higher prices, while older vehicles are generally less expensive. Vehicles produced in more recent years are concentrated at higher price levels, reflecting lower depreciation and more modern features. In contrast, vehicles from earlier decades are mostly clustered at lower prices, with only a few high-priced exceptions.
 
@@ -54,7 +54,7 @@ A small number of extreme outliers are visible across several years, including v
 \end{figure}
 
 \subsubsection{Relationship between MSRP and Age}
-The diagram shows the relationship between the manufacturer’s suggested retail price (MSRP) and the age of the vehicle, distinguishing between luxury and non-luxury vehicles. Each point represents a vehicle, with colour indicating whether it belongs to the luxury segment.
+The Fig \ref{fig:msrp_age} shows the relationship between the manufacturer’s suggested retail price (MSRP) and the age of the vehicle, distinguishing between luxury and non-luxury vehicles. Each point represents a vehicle, with colour indicating whether it belongs to the luxury segment.
 
 Overall, the chart reveals a clear depreciation trend: as vehicle age increases, MSRP generally decreases. Newer vehicles are concentrated at higher price levels, while older vehicles tend to have significantly lower prices. This confirms the expected impact of age on vehicle value.
 
@@ -101,6 +101,19 @@ The diagnostic analysis consists of two main components:
   \item \textbf{Residuals vs. Predicted Plot}: This plot displays the error (Residual = Actual - Predicted) on the vertical axis. In a well-fitted model, the residuals should be randomly distributed around the zero-line with no apparent pattern. A random distribution indicates that the model has successfully captured the systematic information in the data, leaving only white noise as error.
 \end{enumerate}
 
+\subsection{Advanced Evaluation: REC Curve Analysis}
+
+To further assess the model's reliability across different error thresholds, we performed an advanced evaluation using the Regression Error Characteristic (REC) curve. Unlike standard metrics that provide a single average value (like MAE), the REC curve provides a comprehensive view of accuracy as a function of the permissible error tolerance.
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.45\textwidth]{assets/REC.png}
+  \caption{Regression Error Characteristic (REC) Curve Comparison}
+  \label{fig:rec_curve}
+\end{figure}
+
+The REC curve (Figure \ref{fig:rec_curve}) plots the cumulative distribution of the absolute relative error calculated for each model. The area under the curve (AUC-REC) serves as a robust global performance indicator. Our champion model demonstrates a rapid ascent, achieving near-total coverage (approx. 95\% accuracy) within a 10\% relative error margin. This confirms that the model is not only accurate on average but also highly consistent, maintaining precision even as the error tolerance is narrowed.
+
 Overall, this experimental process highlights the importance of systematic hyperparameter exploration and the careful selection of final model configurations, ensuring an optimal balance between robustness, accuracy, and computational efficiency.
 
 \subsection{Scenarios}
@@ -142,7 +155,7 @@ In Scenario~7, a more aggressive data cleaning strategy was implemented. For the
     \cline{3-6}
     & & \textbf{MAE} & \textbf{MdAPE} & \textbf{R2} & \textbf{Accuracy} \\
     \hline
-    \multirow{3}{*}{Scenario 1 - Proposed }
+    \multirow{3}{*}{Scenario 1 - Initial}
     & \textbf{XGBoost}  & \textbf{1883.61}  & \textbf{0.0453} & \textbf{0.8866} & \textbf{95.47\%}     \\
     & Random Forest & 1960.55 & 0.0673 & 0.8965 & 93.27\%      \\
     & LightGBM  & 2295.94 & 0.1087 & 0.8917 & 89.13\%     \\
@@ -150,7 +163,7 @@ In Scenario~7, a more aggressive data cleaning strategy was implemented. For the
 
     \hline
 
-    \multirow{3}{*}{Scenario 2}
+    \multirow{3}{*}{Scenario 2 - Proposed}
     & \textbf{XGBoost}  & \textbf{1580.20} & \textbf{0.0375} & \textbf{0.9215} & \textbf{96.25\%}  \\
     & Random Forest & 1758.07 & 0.0632 & 0.9168 & 93.68\%\\
     & LightGBM  & 2022.70 & 0.0978 & 0.9160 & 90.22\%  \\
